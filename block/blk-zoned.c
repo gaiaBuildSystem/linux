@@ -1255,6 +1255,7 @@ static void blk_zone_reset_bio_endio(struct bio *bio)
 	struct gendisk *disk = bio->bi_bdev->bd_disk;
 	sector_t sector = bio->bi_iter.bi_sector;
 	struct blk_zone_wplug *zwplug;
+	unsigned long flags;
 
 	/*
 	 * If we have a zone write plug, set its write pointer offset to 0.
