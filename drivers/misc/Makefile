@@ -71,4 +71,5 @@ obj-y				+= keba/
 obj-y				+= amd-sbi/
 obj-$(CONFIG_MISC_RP1)		+= rp1/
 obj-$(CONFIG_INTEL_SSEI)	+= issei/
+obj-$(CONFIG_KWSHM)		+= kwshm.o
 obj-$(CONFIG_TC9564_PCI)	+= tc9564-pci.o
