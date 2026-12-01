@@ -389,11 +389,16 @@ static int fuse_readdir_uncached(struct file *file, struct dir_context *ctx)
 	struct fuse_io_args ia = {};
 	struct fuse_args_pages *ap = &ia.ap;
 	void *buf;
-	size_t bufsize = clamp((unsigned int) ctx->count, PAGE_SIZE, fc->max_pages << PAGE_SHIFT);
+	size_t bufsize = PAGE_SIZE;
 	u64 attr_version = 0, evict_ctr = 0;
 	bool locked;
-	struct page **pages = fuse_readdir_alloc_buf(ap, &bufsize);
+	struct page **pages;
 
+	/* Flat vmalloc can only map physically contiguous pages. */
+	if (!IS_ENABLED(CONFIG_VMALLOC_FLAT))
+		bufsize = clamp((unsigned int) ctx->count, PAGE_SIZE,
+				fc->max_pages << PAGE_SHIFT);
+	pages = fuse_readdir_alloc_buf(ap, &bufsize);
 	if (!pages)
 		return -ENOMEM;
 
