@@ -186,6 +186,14 @@ static int c_show(struct seq_file *m, void *v)
 	seq_printf(m, "CPU part\t: 0x%03x\n", (KW_MIDR >> 4) & 0xfff);
 	seq_printf(m, "CPU revision\t: %d\n\n", KW_MIDR & 0xf);
 
+	/*
+	 * MIDR's implementer 0x00 is reserved for software use, so tools that
+	 * map MIDR to a name (fastfetch, lscpu) find none. Name the machine
+	 * the way arm32 and Android do, once after the last CPU.
+	 */
+	if (cpu_id == cpumask_last(cpu_online_mask))
+		seq_puts(m, "Hardware\t: WASM\n");
+
 	return 0;
 }
 
