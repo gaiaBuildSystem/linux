@@ -162,7 +162,13 @@ sysmap_and_kallsyms()
 mksysmap()
 {
 	info SYSMAP ${2}
-	scripts/kallsyms --sysmap="${2}" "${1}"
+	# A Wasm vmlinux is not an ELF file, which kallsyms reads: filter the
+	# output of nm instead, as before kallsyms read the file itself.
+	if is_enabled CONFIG_WASM; then
+		${NM} -n "${1}" | sed -f "${srctree}/arch/wasm/tools/mksysmap" > "${2}"
+	else
+		scripts/kallsyms --sysmap="${2}" "${1}"
+	fi
 }
 
 sorttable()
